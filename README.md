@@ -89,4 +89,3 @@ python3 -m unittest discover -s tests -v
 ## License
 
 CC0 1.0 Universal (public domain).
-`
