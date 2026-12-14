@@ -43,5 +43,14 @@
   "ct_notes_error": "CT {container_id} : impossible de mettre à jour les Notes : {error}",
   "node_notes_updated": "Rapport global écrit dans les Notes du nœud Proxmox.",
   "node_notes_error": "Impossible de mettre à jour les Notes du nœud Proxmox : {error}",
-  "scan_finished": "Analyse terminée : {count} conteneur(s), {updates} mise(s) à jour trouvée(s)."
+  "scan_finished": "Analyse terminée : {count} conteneur(s), {updates} mise(s) à jour trouvée(s).",
+  "label_node": "Nœud",
+  "label_proxmox_version": "Version de Proxmox VE",
+  "node_report_title": "Rapport des mises à jour du nœud Proxmox",
+  "label_reboot": "Redémarrage requis",
+  "reboot_yes": "Oui",
+  "reboot_no": "Non",
+  "important_package_legend": "Paquet important",
+  "node_scan_error": "Échec de l’analyse du nœud : {error}",
+  "node_scan_complete": "Analyse du nœud terminée : {count} mise(s) à jour disponible(s)"
 }

@@ -43,5 +43,14 @@
   "ct_notes_error": "CT {container_id}: не вдалося оновити нотатки: {error}",
   "node_notes_updated": "Загальний звіт записано в нотатки вузла Proxmox.",
   "node_notes_error": "Не вдалося оновити нотатки вузла Proxmox: {error}",
-  "scan_finished": "Перевірку завершено: контейнерів: {count}, знайдено оновлень: {updates}."
+  "scan_finished": "Перевірку завершено: контейнерів: {count}, знайдено оновлень: {updates}.",
+  "label_node": "Вузол",
+  "label_proxmox_version": "Версія Proxmox VE",
+  "node_report_title": "Звіт про оновлення вузла Proxmox",
+  "label_reboot": "Потрібне перезавантаження",
+  "reboot_yes": "Так",
+  "reboot_no": "Ні",
+  "important_package_legend": "Важливий пакет",
+  "node_scan_error": "Помилка перевірки вузла: {error}",
+  "node_scan_complete": "Перевірку вузла завершено: доступно оновлень: {count}"
 }

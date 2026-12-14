@@ -43,5 +43,14 @@
   "ct_notes_error": "CT {container_id}: не удалось обновить заметки: {error}",
   "node_notes_updated": "Общий отчёт записан в заметки узла Proxmox.",
   "node_notes_error": "Не удалось обновить заметки узла Proxmox: {error}",
-  "scan_finished": "Проверка завершена: контейнеров: {count}, найдено обновлений: {updates}."
+  "scan_finished": "Проверка завершена: контейнеров: {count}, найдено обновлений: {updates}.",
+  "label_node": "Узел",
+  "label_proxmox_version": "Версия Proxmox VE",
+  "node_report_title": "Отчёт об обновлениях узла Proxmox",
+  "label_reboot": "Требуется перезагрузка",
+  "reboot_yes": "Да",
+  "reboot_no": "Нет",
+  "important_package_legend": "Важный пакет",
+  "node_scan_error": "Ошибка проверки узла: {error}",
+  "node_scan_complete": "Проверка узла завершена: доступно обновлений: {count}"
 }

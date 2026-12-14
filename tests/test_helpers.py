@@ -18,6 +18,8 @@ _spec.loader.exec_module(_mod)
 
 from check_ct_updates import (  # noqa: E402,F401
     filter_container_ids,
+    build_node_report,
+    IMPORTANT_PACKAGE_PATTERN,
     parse_apk_updates,
     parse_apt_updates,
     parse_ct_selection,
@@ -121,6 +123,35 @@ class TestReportMarkers(unittest.TestCase):
         self.assertTrue(new.startswith("My notes"))
         self.assertIn("NEW", new)
         self.assertNotIn("old", new)
+
+
+class TestNodeReport(unittest.TestCase):
+    def test_important_package_detection(self):
+        self.assertTrue(IMPORTANT_PACKAGE_PATTERN.search("pve-manager"))
+        self.assertTrue(IMPORTANT_PACKAGE_PATTERN.search("linux-image-amd64"))
+        self.assertFalse(IMPORTANT_PACKAGE_PATTERN.search("curl"))
+
+    def test_node_report_contains_host_summary_and_versions(self):
+        _mod.TRANSLATIONS = _mod.load_translations("en")
+        report = build_node_report(
+            {
+                "name": "pve01",
+                "proxmox_version": "pve-manager/8.3.0",
+                "updates": [
+                    {"package": "pve-manager", "installed": "8.2.2", "candidate": "8.3.0"},
+                    {"package": "curl", "installed": "8.5", "candidate": "8.6"},
+                ],
+                "reboot_required": True,
+                "error": "",
+            },
+            "2026-12-14 12:00 UTC",
+        )
+        self.assertIn("pve01", report)
+        self.assertIn("pve-manager/8.3.0", report)
+        self.assertIn("8.2.2", report)
+        self.assertIn("8.3.0", report)
+        self.assertIn("Important package", report)
+        self.assertIn("Yes", report)
 
 
 if __name__ == "__main__":

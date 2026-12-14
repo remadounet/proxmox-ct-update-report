@@ -1,15 +1,19 @@
 # proxmox-ct-update-report
 
-Check package updates in Proxmox LXC containers (apt/nala, dnf, apk/Alpine)
-and publish HTML reports directly in the Proxmox Notes of the node and,
-optionally, of each container.
+Check package updates on the Proxmox host itself (APT) and in Proxmox LXC
+containers (apt/nala, dnf, apk/Alpine), then publish HTML reports directly in
+the Proxmox Notes of the node and, optionally, of each container.
 
 The script uses only the Python 3 standard library plus tools already present
-on the Proxmox host and inside the containers. It installs nothing.
+on the Proxmox host and inside the containers. It installs nothing and never
+performs package upgrades; it only refreshes metadata (unless `--skip-refresh`
+is used) and reports available updates.
 
 ## Features
 
-- Scans every running LXC container via `pct exec`
+- Scans the Proxmox host (APT) and every running LXC container via `pct exec`
+- Shows the Proxmox VE version, installed/candidate package versions and reboot-required marker for the host
+- Highlights important host packages such as Proxmox VE, kernel, QEMU and Ceph packages
 - Supports **apt** (and **nala**), **dnf** (incl. DNF5 quirks) and **apk** (Alpine Linux)
 - Per-container report and a global report grouped by distribution and package manager
 - Reports are written into the Proxmox Notes (node and/or each CT), preserving your personal notes between auto-generated markers
@@ -48,7 +52,7 @@ Run as **root** on the Proxmox host:
 | `--dry-run` | Print reports without modifying any Notes |
 | `--only IDS` | Scan only these containers, e.g. `100,105-110` |
 | `--exclude IDS` | Skip these containers, e.g. `101,200-210` |
-| `--skip-refresh` | Do not refresh package metadata (faster, results may be stale) |
+| `--skip-refresh` | Do not refresh package metadata on the Proxmox host or in containers (faster, results may be stale) |
 | `--max-parallel N` | Number of containers scanned concurrently (default 4) |
 
 ### Scheduling

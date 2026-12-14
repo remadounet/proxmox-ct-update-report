@@ -494,6 +494,118 @@ def collect_container_updates(container_id: int, skip_refresh: bool = False) -> 
     return record
 
 
+
+def get_node_proxmox_version() -> str:
+    """Return the installed Proxmox VE version, or an explicit unknown marker."""
+    result = run_command(["pveversion"], timeout=20)
+    if result.returncode != 0 or not result.stdout.strip():
+        return translate("unknown")
+    return strip_ansi(result.stdout.strip().splitlines()[0])
+
+
+def get_node_updates(skip_refresh: bool = False) -> dict[str, Any]:
+    """Collect APT upgrades available on the Proxmox host itself."""
+    record: dict[str, Any] = {
+        "name": get_proxmox_node_name(),
+        "proxmox_version": get_node_proxmox_version(),
+        "manager": "apt",
+        "updates": [],
+        "error": "",
+        "reboot_required": os.path.exists("/var/run/reboot-required"),
+    }
+    try:
+        if not skip_refresh:
+            refresh = run_command(["apt-get", "update", "-qq"], timeout=900)
+            if refresh.returncode != 0:
+                detail = refresh.stderr.strip() or refresh.stdout.strip()
+                raise RuntimeError(detail or translate("error_package_refresh"))
+
+        result = run_command(["apt", "list", "--upgradable"], timeout=180)
+        if result.returncode != 0:
+            detail = result.stderr.strip() or result.stdout.strip()
+            raise RuntimeError(detail or translate("error_update_list"))
+
+        updates = parse_apt_updates(result.stdout)
+        if updates:
+            names = [item["package"] for item in updates]
+            quoted = [shlex.quote(name) for name in names]
+            query = "dpkg-query -W -f='${binary:Package}|${Version}\\n' " + " ".join(quoted)
+            installed_result = run_command(["bash", "-c", query], timeout=180)
+            installed = {}
+            if installed_result.returncode == 0:
+                for line in installed_result.stdout.splitlines():
+                    if "|" in line:
+                        package, version = line.split("|", 1)
+                        installed[package.strip().split(":", 1)[0]] = version.strip()
+            for item in updates:
+                item["installed"] = installed.get(item["package"], "")
+        record["updates"] = updates
+        reboot_packages = Path("/var/run/reboot-required.pkgs")
+        if reboot_packages.is_file():
+            record["reboot_packages"] = [
+                line.strip() for line in reboot_packages.read_text(encoding="utf-8", errors="replace").splitlines()
+                if line.strip()
+            ]
+        else:
+            record["reboot_packages"] = []
+    except Exception as error:
+        record["error"] = str(error)
+    return record
+
+
+IMPORTANT_PACKAGE_PATTERN = re.compile(
+    r"(^linux-(image|headers|modules)|^proxmox-ve$|^pve-manager$|"
+    r"^pve-kernel|^qemu-server$|^qemu-system|^ceph($|-)|^libceph)",
+    re.IGNORECASE,
+)
+
+
+def build_node_report(node: dict[str, Any], generated_at: str) -> str:
+    """Build the Proxmox host section shown before the CT report."""
+    rows = []
+    for update in node.get("updates", []):
+        package = update["package"]
+        label = escape_html(package)
+        if IMPORTANT_PACKAGE_PATTERN.search(package):
+            label = f"<strong>{label} *</strong>"
+        rows.append(
+            "<tr>"
+            f"<td>{label}</td>"
+            f"<td>{escape_html(update.get('installed') or '-')}</td>"
+            f"<td>{escape_html(update['candidate'])}</td>"
+            "</tr>"
+        )
+    table = (
+        '<table border="1" cellspacing="0" cellpadding="4" '
+        'style="border-collapse:collapse;width:100%;">'
+        "<thead><tr>"
+        f"<th>{escape_html(translate('column_package'))}</th>"
+        f"<th>{escape_html(translate('column_installed'))}</th>"
+        f"<th>{escape_html(translate('column_available'))}</th>"
+        "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
+        if rows else f"<p>{escape_html(translate('no_updates'))}</p>"
+    )
+    content = (
+        f"<p><strong>{escape_html(translate('label_node'))}:</strong> {escape_html(node.get('name', ''))}<br>"
+        f"<strong>{escape_html(translate('label_proxmox_version'))}:</strong> "
+        f"{escape_html(node.get('proxmox_version', translate('unknown')))}<br>"
+        f"<strong>{escape_html(translate('label_total_updates'))}:</strong> "
+        f"{len(node.get('updates', []))}<br>"
+        f"<strong>{escape_html(translate('label_generated'))}:</strong> {escape_html(generated_at)}<br>"
+        f"<strong>{escape_html(translate('label_reboot'))}:</strong> "
+        f"{escape_html(translate('reboot_yes') if node.get('reboot_required') else translate('reboot_no'))}"
+        "</p>"
+    )
+    if node.get("error"):
+        content += (
+            f"<p><strong>{escape_html(translate('label_error'))}:</strong> "
+            f"{escape_html(node['error'])}</p>"
+        )
+    if any(IMPORTANT_PACKAGE_PATTERN.search(item["package"]) for item in node.get("updates", [])):
+        content += f"<p><strong>* {escape_html(translate('important_package_legend'))}</strong></p>"
+    return build_html_document(translate("node_report_title"), content + table)
+
+
 def build_html_document(title: str, content: str) -> str:
     """Wrap report content in a compact HTML document fragment."""
     return (
@@ -558,7 +670,7 @@ def build_container_report(container: dict[str, Any], generated_at: str) -> str:
     )
 
 
-def build_global_report(containers: list[dict[str, Any]], generated_at: str) -> str:
+def build_global_report(containers: list[dict[str, Any]], generated_at: str, node: dict[str, Any] | None = None) -> str:
     """Build a global report grouped by distribution and package manager."""
     update_groups: dict[tuple[str, str, str], dict[str, dict[str, Any]]] = defaultdict(dict)
     container_ids_by_group: dict[tuple[str, str, str], set[int]] = defaultdict(set)
@@ -586,7 +698,8 @@ def build_global_report(containers: list[dict[str, Any]], generated_at: str) -> 
             package_record["installed"][container["id"]] = update.get("installed", "")
 
     content = (
-        f"<p><strong>{escape_html(translate('label_generated'))}:</strong> "
+        (build_node_report(node, generated_at) if node is not None else "")
+        + f"<p><strong>{escape_html(translate('label_generated'))}:</strong> "
         f"{escape_html(generated_at)}<br>"
         f"<strong>{escape_html(translate('label_containers'))}:</strong> {len(containers)}<br>"
         f"<strong>{escape_html(translate('label_total_updates'))}:</strong> {total_updates}</p>"
@@ -851,6 +964,7 @@ def main() -> int:
 
     try:
         node_name = get_proxmox_node_name()
+        node_result = get_node_updates(arguments.skip_refresh)
         container_ids_all = get_container_ids()
         container_ids = filter_container_ids(container_ids_all, arguments.only, arguments.exclude)
     except Exception as error:
@@ -865,6 +979,11 @@ def main() -> int:
             workers=min(arguments.max_parallel, max(len(container_ids), 1)),
         )
     )
+
+    if node_result.get("error"):
+        print(translate("node_scan_error", error=node_result["error"]), file=sys.stderr)
+    else:
+        print(translate("node_scan_complete", count=len(node_result.get("updates", []))))
 
     container_results: dict[int, dict[str, Any]] = {}
     print_lock = Lock()
@@ -917,7 +1036,7 @@ def main() -> int:
                     )
 
     ordered_results = [container_results[cid] for cid in container_ids if cid in container_results]
-    global_report = build_global_report(ordered_results, generated_at)
+    global_report = build_global_report(ordered_results, generated_at, node_result)
 
     if arguments.dry_run:
         print("\n--- GLOBAL REPORT ---")
@@ -930,7 +1049,7 @@ def main() -> int:
             print(translate("node_notes_error", error=error), file=sys.stderr)
             return 1
 
-    total_updates = sum(len(item.get("updates", [])) for item in ordered_results)
+    total_updates = len(node_result.get("updates", [])) + sum(len(item.get("updates", [])) for item in ordered_results)
     print(translate("scan_finished", count=len(ordered_results), updates=total_updates))
     return 0
 

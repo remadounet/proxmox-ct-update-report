@@ -43,5 +43,14 @@
   "ct_notes_error": "CT {container_id}: unable to update Notes: {error}",
   "node_notes_updated": "Global report written to Proxmox node Notes.",
   "node_notes_error": "Unable to update Proxmox node Notes: {error}",
-  "scan_finished": "Scan finished: {count} container(s), {updates} update(s) found."
+  "scan_finished": "Scan finished: {count} container(s), {updates} update(s) found.",
+  "label_node": "Node",
+  "label_proxmox_version": "Proxmox VE version",
+  "node_report_title": "Proxmox node update report",
+  "label_reboot": "Reboot required",
+  "reboot_yes": "Yes",
+  "reboot_no": "No",
+  "important_package_legend": "Important package",
+  "node_scan_error": "Node scan failed: {error}",
+  "node_scan_complete": "Node scan complete: {count} updates available"
 }

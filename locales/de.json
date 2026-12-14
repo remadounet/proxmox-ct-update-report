@@ -43,5 +43,14 @@
   "ct_notes_error": "CT {container_id}: Notizen konnten nicht aktualisiert werden: {error}",
   "node_notes_updated": "Gesamtbericht in den Proxmox-Knotennotizen gespeichert.",
   "node_notes_error": "Proxmox-Knotennotizen konnten nicht aktualisiert werden: {error}",
-  "scan_finished": "Prüfung abgeschlossen: {count} Container, {updates} Update(s) gefunden."
+  "scan_finished": "Prüfung abgeschlossen: {count} Container, {updates} Update(s) gefunden.",
+  "label_node": "Knoten",
+  "label_proxmox_version": "Proxmox-VE-Version",
+  "node_report_title": "Proxmox-Knoten-Updatebericht",
+  "label_reboot": "Neustart erforderlich",
+  "reboot_yes": "Ja",
+  "reboot_no": "Nein",
+  "important_package_legend": "Wichtiges Paket",
+  "node_scan_error": "Knotenprüfung fehlgeschlagen: {error}",
+  "node_scan_complete": "Knotenprüfung abgeschlossen: {count} Updates verfügbar"
 }

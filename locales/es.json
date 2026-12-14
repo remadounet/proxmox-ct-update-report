@@ -43,5 +43,14 @@
   "ct_notes_error": "CT {container_id}: no se pudieron actualizar las notas: {error}",
   "node_notes_updated": "Informe global guardado en las notas del nodo Proxmox.",
   "node_notes_error": "No se pudieron actualizar las notas del nodo Proxmox: {error}",
-  "scan_finished": "Análisis terminado: {count} contenedor(es), {updates} actualización(es) encontradas."
+  "scan_finished": "Análisis terminado: {count} contenedor(es), {updates} actualización(es) encontradas.",
+  "label_node": "Nodo",
+  "label_proxmox_version": "Versión de Proxmox VE",
+  "node_report_title": "Informe de actualizaciones del nodo Proxmox",
+  "label_reboot": "Reinicio necesario",
+  "reboot_yes": "Sí",
+  "reboot_no": "No",
+  "important_package_legend": "Paquete importante",
+  "node_scan_error": "Error al analizar el nodo: {error}",
+  "node_scan_complete": "Análisis del nodo completado: {count} actualizaciones disponibles"
 }

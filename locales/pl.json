@@ -43,5 +43,14 @@
   "ct_notes_error": "CT {container_id}: nie można zaktualizować Notatek: {error}",
   "node_notes_updated": "Raport zbiorczy zapisano w Notatkach węzła Proxmox.",
   "node_notes_error": "Nie można zaktualizować Notatek węzła Proxmox: {error}",
-  "scan_finished": "Zakończono: {count} kontenerów, znaleziono {updates} aktualizacji."
+  "scan_finished": "Zakończono: {count} kontenerów, znaleziono {updates} aktualizacji.",
+  "label_node": "Węzeł",
+  "label_proxmox_version": "Wersja Proxmox VE",
+  "node_report_title": "Raport aktualizacji węzła Proxmox",
+  "label_reboot": "Wymagany restart",
+  "reboot_yes": "Tak",
+  "reboot_no": "Nie",
+  "important_package_legend": "Ważny pakiet",
+  "node_scan_error": "Błąd skanowania węzła: {error}",
+  "node_scan_complete": "Skanowanie węzła zakończone: dostępne aktualizacje: {count}"
 }
